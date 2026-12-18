@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>TabrikGo.uz — Full Tabrik Studiyasi</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #05060a;
+      --surface: rgba(18, 22, 32, 0.74);
+      --surface-2: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f5f7fb;
+      --muted: #9aa3b8;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --ok: #22c55e;
+      --radius: 22px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --card-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .ambient {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(640px 420px at 12% -6%, rgba(56, 189, 248, 0.22), transparent 65%),
+        radial-gradient(580px 420px at 92% 8%, rgba(168, 85, 247, 0.20), transparent 65%),
+        radial-gradient(720px 520px at 50% 108%, rgba(34, 197, 94, 0.10), transparent 70%);
+    }
+
+    #confettiCanvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 60;
+    }
+
+    .app { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 16px 14px 104px; }
+
+    .glass {
+      background: var(--surface);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 13px 16px; margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .logo {
+      width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center;
+      font-size: 22px; background: linear-gradient(135deg, rgba(56,189,248,0.28), rgba(168,85,247,0.28));
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+    .brand-title { font-weight: 700; font-size: 17px; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+
+    .user-chip {
+      display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 12px;
+      border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12.5px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+
+    .auth-wrap { max-width: 440px; margin: 28px auto; padding: 26px; animation: fadeUp 0.4s var(--ease); }
+    h1, h2, h3 { margin: 0 0 8px; letter-spacing: -0.02em; }
+    p { margin: 0 0 14px; color: var(--muted); line-height: 1.5; font-size: 14px; }
+
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+
+    input, select, textarea {
+      width: 100%; padding: 12px 13px; border-radius: 14px;
+      border: 1px solid var(--border); background: rgba(9, 12, 18, 0.8);
+      color: var(--text); font-size: 14.5px; outline: none;
+      transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+    textarea { min-height: 102px; resize: vertical; }
+
+    .otp-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 12px 0 16px; }
+    .otp-box { text-align: center; font-size: 20px; font-weight: 700; padding: 12px 0; }
+
+    .btn {
+      width: 100%; padding: 12px 15px; border-radius: 15px; border: 1px solid transparent;
+      font-size: 14.5px; font-weight: 600; cursor: pointer;
+      transition: transform 0.16s var(--ease), opacity 0.2s, background 0.2s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #05060a; }
+    .btn-ghost { background: var(--surface-2); border-color: var(--border); color: var(--text); }
+    .btn-sm { width: auto; padding: 8px 12px; font-size: 12.5px; border-radius: 12px; }
+
+    .notice {
+      padding: 11px 13px; border-radius: 14px; font-size: 13px;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.28);
+      color: #bae6fd; margin-bottom: 14px;
+    }
+
+    .grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 14px; }
+    @media (max-width: 840px) { .grid { grid-template-columns: 1fr; } }
+
+    .card { padding: 18px; animation: fadeUp 0.35s var(--ease); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .chip {
+      padding: 7px 11px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 12.5px; cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .chip.active { background: rgba(56, 189, 248, 0.18); border-color: var(--accent); color: #e0f2fe; }
+
+    .templates { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .tpl {
+      text-align: left; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); cursor: pointer; font-size: 12px; line-height: 1.35;
+    }
+    .tpl:hover { border-color: rgba(255,255,255,0.3); }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .theme-swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin-bottom: 12px; }
+    .swatch {
+      height: 36px; border-radius: 12px; border: 2px solid transparent; cursor: pointer;
+      transition: transform 0.16s var(--ease), border-color 0.2s;
+    }
+    .swatch.active { border-color: #fff; transform: scale(1.05); }
+
+    .preview-box {
+      position: relative; border-radius: 24px; overflow: hidden; min-height: 390px;
+      padding: 24px; display: flex; flex-direction: column; justify-content: space-between;
+      border: 1px solid rgba(255,255,255,0.18); font-family: var(--card-font);
+    }
+    .preview-bg {
+      position: absolute; inset: 0; object-fit: cover; width: 100%; height: 100%;
+      opacity: 0.36; filter: saturate(1.18);
+    }
+    .preview-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(5,6,10,0.35) 0%, rgba(5,6,10,0.82) 100%);
+    }
+    .preview-content { position: relative; z-index: 2; }
+    .sticker-corner {
+      position: absolute; right: 18px; top: 18px; font-size: 32px; z-index: 3;
+      filter: drop-shadow(0 6px 14px rgba(0,0,0,0.45));
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+      border-radius: 999px; background: rgba(255,255,255,0.14); backdrop-filter: blur(10px);
+      font-size: 12px; font-weight: 600;
+    }
+    .to-line { font-size: 13px; color: #cbd5e1; margin-top: 16px; }
+    .msg-line { font-size: 19px; line-height: 1.45; font-weight: 600; margin: 12px 0 18px; white-space: pre-wrap; }
+    .from-line { font-size: 13px; color: #e2e8f0; opacity: 0.92; }
+
+    .actions-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
+    .actions-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+
+    .archive-list { display: grid; gap: 10px; margin-top: 12px; }
+    .archive-item {
+      padding: 14px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--border);
+      display: flex; justify-content: space-between; gap: 12px; align-items: flex-start;
+    }
+    .item-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .profile-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+    .avatar {
+      width: 64px; height: 64px; border-radius: 20px; object-fit: cover;
+      background: var(--surface-2); border: 1px solid var(--border); display: grid; place-items: center; font-size: 26px;
+    }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat { padding: 14px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--border); }
+    .stat-val { font-size: 22px; font-weight: 700; color: var(--accent); }
+
+    .bottom-nav {
+      position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+      display: flex; gap: 4px; padding: 6px; border-radius: 999px;
+      background: rgba(12, 15, 24, 0.88); backdrop-filter: blur(22px);
+      border: 1px solid var(--border); z-index: 30;
+    }
+    .nav-btn {
+      border: 0; background: transparent; color: var(--muted); padding: 9px 14px;
+      border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .nav-btn.active { background: var(--text); color: var(--bg); }
+
+    .toast {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-80px);
+      padding: 11px 16px; border-radius: 999px; background: rgba(22, 26, 38, 0.95);
+      border: 1px solid var(--border); color: var(--text); font-size: 13.5px; z-index: 70;
+      transition: transform 0.3s var(--ease);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .hidden { display: none !important; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+  <div class="ambient"></div>
+  <canvas id="confettiCanvas"></canvas>
+  <div id="toast" class="toast"></div>
+
+  <div class="app">
+    <header class="topbar glass">
+      <div class="brand">
+        <div class="logo">🎁</div>
+        <div>
+          <div class="brand-title">TabrikGo.uz</div>
+          <div class="brand-sub">Full tabrik studiyasi • Link &amp; PNG</div>
+        </div>
+      </div>
+      <div id="userChip" class="user-chip hidden">
+        <span class="dot"></span>
+        <span id="userEmailLabel"></span>
+        <button class="btn btn-ghost btn-sm" onclick="logout()">Chiqish</button>
+      </div>
+    </header>
+
+    <!-- SHARED CARD VIEW (#card=...) -->
+    <section id="sharedView" class="auth-wrap glass hidden" style="max-width:540px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <span class="badge">✨ Shaxsiy Tabrik</span>
+        <button class="btn btn-ghost btn-sm" onclick="openStudioFromShared()">Men ham yasayman</button>
+      </div>
+      <div class="preview-box" id="sharedPreviewBox">
+        <div class="sticker-corner" id="sharedSticker">🎈</div>
+        <div class="preview-overlay"></div>
+        <div class="preview-content">
+          <span class="badge" id="sharedBadge">🎂 Tug‘ilgan kun</span>
+          <div class="to-line" id="sharedTo"></div>
+          <div class="msg-line" id="sharedMsg"></div>
+        </div>
+        <div class="preview-content">
+          <div class="from-line" id="sharedFrom"></div>
+        </div>
+      </div>
+      <div class="actions-2">
+        <button class="btn btn-primary" onclick="copyQuickReply()">❤️ Rahmat deb javob nusxalash</button>
+        <button class="btn btn-ghost" onclick="launchConfetti(90)">🎉 Konfetti</button>
+      </div>
+    </section>
+
+    <!-- AUTH -->
+    <section id="authView" class="auth-wrap glass">
+      <div id="stepEmail">
+        <h2>Kirish / Ro‘yxatdan o‘tish</h2>
+        <p>Email manzilingizni kiriting — 6 xonali tasdiqlash kodi yuboriladi.</p>
+        <div class="field">
+          <label for="emailInput">Email manzil</label>
+          <input id="emailInput" type="email" placeholder="ism@example.com" autocomplete="email" />
+        </div>
+        <button class="btn btn-primary" onclick="sendOtp()">Kod yuborish</button>
+      </div>
+
+      <div id="stepOtp" class="hidden">
+        <h2>Email kodini kiriting</h2>
+        <p id="otpHint">6 xonali kod yuborildi.</p>
+        <div class="notice" id="demoOtpBox"></div>
+        <div class="otp-row" id="otpRow">
+          <input class="otp-box" maxlength="1" inputmode="numeric" />
+          <input class="otp-box" maxlength="1" inputmode="numeric" />
+          <input class="otp-box" maxlength="1" inputmode="numeric" />
+          <input class="otp-box" maxlength="1" inputmode="numeric" />
+          <input class="otp-box" maxlength="1" inputmode="numeric" />
+          <input class="otp-box" maxlength="1" inputmode="numeric" />
+        </div>
+        <button class="btn btn-primary" onclick="verifyOtp()">Tasdiqlash va kirish</button>
+        <div class="row-2" style="margin-top:10px;">
+          <button class="btn btn-ghost btn-sm" onclick="backToEmail()">Emailni o‘zgartirish</button>
+          <button class="btn btn-ghost btn-sm" onclick="sendOtp()">Qayta yuborish</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDIO -->
+    <main id="studioView" class="grid hidden">
+      <section class="card glass">
+        <h3>1. Tabrik turi</h3>
+        <div class="chips" id="categoryChips"></div>
+
+        <h3>2. Tayyor shablonlar</h3>
+        <div class="templates" id="templateGrid"></div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="toInput">Kimga</label>
+            <input id="toInput" placeholder="Masalan: Azizbek" oninput="renderPreview()" />
+          </div>
+          <div class="field">
+            <label for="fromInput">Kimdan</label>
+            <input id="fromInput" placeholder="Masalan: Bekhruz" oninput="renderPreview()" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="msgInput">Tabrik matni</label>
+          <textarea id="msgInput" oninput="renderPreview()"></textarea>
+        </div>
+
+        <label>3. Fon mavzusi</label>
+        <div class="theme-swatches" id="themeSwatches"></div>
+
+        <div class="row-3">
+          <div class="field">
+            <label for="toneSelect">Ohang</label>
+            <select id="toneSelect" onchange="applyTone()">
+              <option value="warm">✨ Samimiy</option>
+              <option value="formal">🎩 Rasmiy</option>
+              <option value="funny">😄 Hazil</option>
+              <option value="short">⚡ Qisqa</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fontSelect">Shrift</label>
+            <select id="fontSelect" onchange="renderPreview()">
+              <option value="system">Classic</option>
+              <option value="rounded">Rounded</option>
+              <option value="editorial">Editorial</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="stickerSelect">Stiker</label>
+            <select id="stickerSelect" onchange="renderPreview()">
+              <option value="🎈">🎈 Shar</option>
+              <option value="🥂">🥂 Qadah</option>
+              <option value="✨">✨ Uchqun</option>
+              <option value="🎓">🎓 Diplom</option>
+              <option value="👑">👑 Toj</option>
+              <option value="">Yo‘q</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="photoInput">Fon rasmi (ixtiyoriy)</label>
+            <input id="photoInput" type="file" accept="image/*" onchange="handlePhoto(event)" />
+          </div>
+          <div class="field">
+            <label for="eventDateInput">Sana (.ics eslatma)</label>
+            <input id="eventDateInput" type="date" />
+          </div>
+        </div>
+
+        <div class="row-2">
+          <button class="btn btn-primary" onclick="saveCard()">Arxivga saqlash</button>
+          <button class="btn btn-ghost" onclick="copyShareLink()">🔗 Link nusxalash</button>
+        </div>
+      </section>
+
+      <section class="card glass">
+        <h3>Jonli ko‘rinish</h3>
+        <div class="preview-box" id="previewBox">
+          <div class="sticker-corner" id="previewSticker">🎈</div>
+          <img id="previewBg" class="preview-bg hidden" alt="Fon" />
+          <div class="preview-overlay"></div>
+          <div class="preview-content">
+            <span class="badge" id="previewBadge">🎂 Tug‘ilgan kun</span>
+            <div class="to-line" id="previewTo">Kimga: Azizbek</div>
+            <div class="msg-line" id="previewMsg">Barcha orzularingiz ro‘yobga chiqsin!</div>
+          </div>
+          <div class="preview-content">
+            <div class="from-line" id="previewFrom">Kimdan: Bekhruz</div>
+          </div>
+        </div>
+
+        <div class="actions-3">
+          <button class="btn btn-ghost btn-sm" onclick="downloadPng()">PNG yuklash</button>
+          <button class="btn btn-ghost btn-sm" onclick="downloadIcs()">.ics Taqvim</button>
+          <button class="btn btn-ghost btn-sm" onclick="shareCard()">Ulashish</button>
+        </div>
+        <div class="actions-2">
+          <button class="btn btn-ghost btn-sm" onclick="copyText()">Matn nusxa</button>
+          <button class="btn btn-ghost btn-sm" onclick="launchConfetti(70)">🎉 Konfetti test</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ARCHIVE -->
+    <section id="archiveView" class="card glass hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div>
+          <h2>Saqlangan tabriklar</h2>
+          <p style="margin:0;">Qurilmangizdagi arxiv — link, PNG yoki JSON ko‘rinishida.</p>
+        </div>
+        <div class="item-btns">
+          <button class="btn btn-ghost btn-sm" onclick="exportJson()">JSON eksport</button>
+          <label class="btn btn-ghost btn-sm" style="margin:0; cursor:pointer;">
+            JSON import <input type="file" accept="application/json" class="hidden" onchange="importJson(event)" />
+          </label>
+        </div>
+      </div>
+      <div class="archive-list" id="archiveList"></div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="profileView" class="card glass hidden">
+      <div class="profile-head">
+        <div class="avatar" id="avatarBox">😎</div>
+        <div style="flex:1;">
+          <h2 id="profileNameTitle" style="margin:0;">Foydalanuvchi</h2>
+          <p id="profileEmailSub" style="margin:2px 0 0;"></p>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div style="font-size:12px; color:var(--muted);">Saqlangan tabriklar</div>
+          <div class="stat-val" id="statCardsCount">0</div>
+        </div>
+        <div class="stat">
+          <div style="font-size:12px; color:var(--muted);">Holat</div>
+          <div class="stat-val" style="color:var(--ok);">Active</div>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="displayNameInput">Ism (Kimdan uchun)</label>
+          <input id="displayNameInput" placeholder="Masalan: Bekhruz" />
+        </div>
+        <div class="field">
+          <label for="avatarInput">Avatar rasm</label>
+          <input id="avatarInput" type="file" accept="image/*" onchange="handleAvatar(event)" />
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="saveProfile()">Profilni saqlash</button>
+    </section>
+  </div>
+
+  <nav id="bottomNav" class="bottom-nav hidden">
+    <button class="nav-btn active" data-tab="studio" onclick="switchTab('studio')">Studia</button>
+    <button class="nav-btn" data-tab="archive" onclick="switchTab('archive')">Arxiv</button>
+    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">Profil</button>
+  </nav>
+
+  <canvas id="exportCanvas" width="1080" height="1350" class="hidden"></canvas>
+
+  <script>
+    const CATEGORIES = [
+      { id: "birthday", label: "🎂 Tug‘ilgan kun" },
+      { id: "wedding", label: "💍 To‘y" },
+      { id: "holiday", label: "🎉 Bayram" },
+      { id: "graduation", label: "🎓 Bitiruv" },
+      { id: "thanks", label: "🙏 Minnatdorchilik" },
+      { id: "newyear", label: "🎄 Yangi yil" }
+    ];
+
+    const THEMES = [
+      { id: "neon", name: "Midnight Neon", c1: "#0f172a", c2: "#311042", c3: "#06080f" },
+      { id: "gold", name: "Royal Gold", c1: "#2a1d0b", c2: "#5c3b12", c3: "#0d0905" },
+      { id: "aurora", name: "Aurora", c1: "#082f49", c2: "#064e3b", c3: "#041018" },
+      { id: "rose", name: "Velvet Rose", c1: "#3b0d24", c2: "#581c87", c3: "#12060c" },
+      { id: "emerald", name: "Emerald Night", c1: "#052e16", c2: "#134e4a", c3: "#040d0a" },
+      { id: "obsidian", name: "Obsidian Pro", c1: "#18181b", c2: "#27272a", c3: "#09090b" }
+    ];
+
+    const FONTS = {
+      system: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif',
+      rounded: '"Nunito", "Quicksand", "SF Pro Rounded", sans-serif',
+      editorial: 'Georgia, "Times New Roman", serif'
+    };
+
+    const TEMPLATES = {
+      birthday: [
+        "🎂 Tug‘ilgan kuningiz muborak! Sihat-salomatlik, baraka va yangi zafarlar hamroh bo‘lsin.",
+        "🥳 Har bir kuningiz quvonchga, har bir rejangiz muvaffaqiyatga to‘lsin!"
+      ],
+      wedding: [
+        "💍 Baxtli oila, o‘zaro hurmat va abadiy muhabbat tilaymiz! Qo‘sha qarib yuringlar.",
+        "🥂 Yangi hayot sahifasi nurli va fayzli bo‘lsin!"
+      ],
+      holiday: [
+        "🎉 Bayramingiz bilan! Xonadoningizga tinchlik va fayz tilaymiz.",
+        "✨ Kayfiyatingiz a’lo, kuningiz unumli o‘tsin!"
+      ],
+      graduation: [
+        "🎓 Tabriklayman! Bilim va mehnatingiz katta natijalarga olib kelsin.",
+        "🚀 Yangi bosqichda omad va ishonch doim yoningizda bo‘lsin!"
+      ],
+      thanks: [
+        "🙏 Yordamingiz va vaqtingiz uchun chin dildan rahmat!",
+        "🤝 Ishonchingiz va qo‘llab-quvvatlashingiz juda qadrli."
+      ],
+      newyear: [
+        "🎄 Yangi yil omad, sog‘lik va katta imkoniyatlar olib kelsin!",
+        "❄️ Barcha ezgu niyatlaringiz amalga oshsin!"
+      ]
+    };
+
+    const STATE = {
+      category: "birthday",
+      theme: "neon",
+      otp: "",
+      pendingEmail: "",
+      photoDataUrl: "",
+      user: null,
+      profile: { name: "", avatar: "" },
+      cards: [],
+      sharedPayload: null
+    };
+
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function encodePayload(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = "";
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodePayload(str) {
+      const b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+      const bin = atob(b64);
+      const bytes = new Uint8Array([...bin].map(c => c.charCodeAt(0)));
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function checkSharedHash() {
+      const h = location.hash || "";
+      if (!h.startsWith("#card=")) return false;
+      try {
+        const data = decodePayload(h.slice(6));
+        STATE.sharedPayload = data;
+        const theme = THEMES.find(t => t.id === data.theme) || THEMES[0];
+        const box = document.getElementById("sharedPreviewBox");
+        box.style.background = `linear-gradient(155deg, ${theme.c1} 0%, ${theme.c2} 55%, ${theme.c3} 100%)`;
+        box.style.fontFamily = FONTS[data.font] || FONTS.system;
+        document.getElementById("sharedSticker").textContent = data.sticker || "";
+        document.getElementById("sharedBadge").textContent = data.category || "Tabrik";
+        document.getElementById("sharedTo").textContent = `Kimga: ${data.to || "Manzil"}`;
+        document.getElementById("sharedMsg").textContent = data.msg || "";
+        document.getElementById("sharedFrom").textContent = `Kimdan: ${data.from || "Muallif"} • TabrikGo.uz`;
+        document.getElementById("sharedView").classList.remove("hidden");
+        launchConfetti(85);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function openStudioFromShared() {
+      history.replaceState(null, "", location.pathname + location.search);
+      document.getElementById("sharedView").classList.add("hidden");
+      if (STATE.user) enterApp();
+      else document.getElementById("authView").classList.remove("hidden");
+    }
+
+    function copyQuickReply() {
+      const p = STATE.sharedPayload;
+      const text = `Rahmat, ${p?.from || "do‘stim"}! Tabrigingiz uchun katta rahmat ❤️ (TabrikGo.uz)`;
+      navigator.clipboard?.writeText(text);
+      toast("Rahmat javobi nusxalandi");
+    }
+
+    function init() {
+      const savedCards = localStorage.getItem("tg_cards");
+      const savedUser = localStorage.getItem("tg_user");
+      const savedProfile = localStorage.getItem("tg_profile");
+      if (savedCards) STATE.cards = JSON.parse(savedCards);
+      if (savedProfile) STATE.profile = JSON.parse(savedProfile);
+      if (savedUser) STATE.user = JSON.parse(savedUser);
+
+      renderCategories();
+      renderThemes();
+      renderTemplates();
+      setupOtpInputs();
+      applyProfileToUi();
+
+      if (checkSharedHash()) return;
+
+      if (STATE.user) enterApp();
+      renderPreview();
+    }
+
+    function sendOtp() {
+      const email = document.getElementById("emailInput").value.trim();
+      if (!email || !email.includes("@")) return toast("To‘g‘ri email kiriting");
+      STATE.pendingEmail = email;
+      STATE.otp = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById("stepEmail").classList.add("hidden");
+      document.getElementById("stepOtp").classList.remove("hidden");
+      document.getElementById("otpHint").textContent = `${email} manziliga kod yuborildi.`;
+      document.getElementById("demoOtpBox").textContent =
+        `Demo OTP (backend ulanmaguncha): ${STATE.otp}`;
+      toast("Kod tayyorlandi");
+    }
+
+    function backToEmail() {
+      document.getElementById("stepOtp").classList.add("hidden");
+      document.getElementById("stepEmail").classList.remove("hidden");
+    }
+
+    function setupOtpInputs() {
+      const boxes = [...document.querySelectorAll(".otp-box")];
+      boxes.forEach((box, idx) => {
+        box.addEventListener("input", () => {
+          box.value = box.value.replace(/\D/g, "").slice(0, 1);
+          if (box.value && idx < boxes.length - 1) boxes[idx + 1].focus();
+        });
+        box.addEventListener("keydown", (e) => {
+          if (e.key === "Backspace" && !box.value && idx > 0) boxes[idx - 1].focus();
+        });
+      });
+    }
+
+    function verifyOtp() {
+      const code = [...document.querySelectorAll(".otp-box")].map(b => b.value).join("");
+      if (code !== STATE.otp) return toast("Kod noto‘g‘ri");
+      STATE.user = { email: STATE.pendingEmail, loggedAt: Date.now() };
+      localStorage.setItem("tg_user", JSON.stringify(STATE.user));
+      enterApp();
+      launchConfetti(60);
+      toast("Xush kelibsiz!");
+    }
+
+    function logout() {
+      localStorage.removeItem("tg_user");
+      STATE.user = null;
+      location.reload();
+    }
+
+    function enterApp() {
+      document.getElementById("authView").classList.add("hidden");
+      document.getElementById("studioView").classList.remove("hidden");
+      document.getElementById("bottomNav").classList.remove("hidden");
+      document.getElementById("userChip").classList.remove("hidden");
+      document.getElementById("userEmailLabel").textContent = STATE.user.email;
+      if (STATE.profile.name && !document.getElementById("fromInput").value) {
+        document.getElementById("fromInput").value = STATE.profile.name;
+      }
+      renderPreview();
+    }
+
+    function renderCategories() {
+      const wrap = document.getElementById("categoryChips");
+      wrap.innerHTML = "";
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.className = "chip" + (cat.id === STATE.category ? " active" : "");
+        btn.textContent = cat.label;
+        btn.onclick = () => {
+          STATE.category = cat.id;
+          renderCategories();
+          renderTemplates();
+          renderPreview();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderThemes() {
+      const wrap = document.getElementById("themeSwatches");
+      wrap.innerHTML = "";
+      THEMES.forEach(t => {
+        const btn = document.createElement("button");
+        btn.className = "swatch" + (t.id === STATE.theme ? " active" : "");
+        btn.title = t.name;
+        btn.style.background = `linear-gradient(135deg, ${t.c1}, ${t.c2})`;
+        btn.onclick = () => {
+          STATE.theme = t.id;
+          renderThemes();
+          renderPreview();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderTemplates() {
+      const grid = document.getElementById("templateGrid");
+      grid.innerHTML = "";
+      (TEMPLATES[STATE.category] || []).forEach(text => {
+        const btn = document.createElement("button");
+        btn.className = "tpl";
+        btn.textContent = text;
+        btn.onclick = () => {
+          document.getElementById("msgInput").value = text;
+          renderPreview();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function applyTone() {
+      const tone = document.getElementById("toneSelect").value;
+      const to = document.getElementById("toInput").value.trim() || "Aziz do‘st";
+      const ta = document.getElementById("msgInput");
+      if (tone === "formal") ta.value = `Hurmatli ${to}, sizni samimiy tabriklayman. Ishlaringizda muvaffaqiyat tilayman.`;
+      if (tone === "funny") ta.value = `${to}, kayfiyat 100%, hamyon 1000%, muammolar esa 0% bo‘lsin! 😄`;
+      if (tone === "short") ta.value = `${to}, chin dildan tabriklayman! ✨`;
+      renderPreview();
+    }
+
+    function handlePhoto(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        STATE.photoDataUrl = reader.result;
+        const img = document.getElementById("previewBg");
+        img.src = STATE.photoDataUrl;
+        img.classList.remove("hidden");
+        renderPreview();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function buildCardPayload() {
+      const cat = CATEGORIES.find(c => c.id === STATE.category);
+      return {
+        id: Date.now(),
+        categoryId: STATE.category,
+        category: cat ? cat.label : "Tabrik",
+        theme: STATE.theme,
+        font: document.getElementById("fontSelect").value,
+        sticker: document.getElementById("stickerSelect").value,
+        to: document.getElementById("toInput").value.trim() || "Manzil",
+        from: document.getElementById("fromInput").value.trim() || STATE.profile.name || "Muallif",
+        msg: document.getElementById("msgInput").value.trim() || "",
+        eventDate: document.getElementById("eventDateInput").value || ""
+      };
+    }
+
+    function renderPreview() {
+      const p = buildCardPayload();
+      const theme = THEMES.find(t => t.id === STATE.theme) || THEMES[0];
+      const box = document.getElementById("previewBox");
+      box.style.background = `linear-gradient(155deg, ${theme.c1} 0%, ${theme.c2} 55%, ${theme.c3} 100%)`;
+      document.documentElement.style.setProperty("--card-font", FONTS[p.font] || FONTS.system);
+
+      document.getElementById("previewSticker").textContent = p.sticker;
+      document.getElementById("previewBadge").textContent = p.category;
+      document.getElementById("previewTo").textContent = `Kimga: ${p.to}`;
+      document.getElementById("previewFrom").textContent = `Kimdan: ${p.from}`;
+      document.getElementById("previewMsg").textContent = p.msg || "Tayyor shablon tanlang yoki tabrik yozing.";
+    }
+
+    function makeShareUrl(payload) {
+      const clean = {
+        category: payload.category,
+        theme: payload.theme,
+        font: payload.font,
+        sticker: payload.sticker,
+        to: payload.to,
+        from: payload.from,
+        msg: payload.msg
+      };
+      return `${location.origin}${location.pathname}#card=${encodePayload(clean)}`;
+    }
+
+    function copyShareLink() {
+      const p = buildCardPayload();
+      if (!p.msg) return toast("Avval tabrik matnini kiriting");
+      const url = makeShareUrl(p);
+      navigator.clipboard?.writeText(url);
+      toast("Ulashish havolasi nusxalandi");
+    }
+
+    function saveCard() {
+      const payload = buildCardPayload();
+      if (!payload.msg) return toast("Tabrik matnini kiriting");
+      STATE.cards.unshift(payload);
+      localStorage.setItem("tg_cards", JSON.stringify(STATE.cards));
+      renderArchive();
+      applyProfileToUi();
+      launchConfetti(45);
+      toast("Arxivga saqlandi");
+    }
+
+    function renderArchive() {
+      const list = document.getElementById("archiveList");
+      if (!STATE.cards.length) {
+        list.innerHTML = `<p style="margin-top:12px;">Hali saqlangan tabrik yo‘q.</p>`;
+        return;
+      }
+      list.innerHTML = STATE.cards.map((c, idx) => `
+        <div class="archive-item">
+          <div>
+            <div style="font-size:12px; color:#38bdf8; font-weight:600;">${c.category} • ${c.to}</div>
+            <div style="margin:4px 0; font-size:14px;">${c.msg}</div>
+            <div style="font-size:12px; color:#9aa3b8;">Kimdan: ${c.from}${c.eventDate ? " • " + c.eventDate : ""}</div>
+          </div>
+          <div class="item-btns">
+            <button class="btn btn-ghost btn-sm" onclick="openArchiveCard(${idx})">Ochish</button>
+            <button class="btn btn-ghost btn-sm" onclick="copyArchiveLink(${idx})">Link</button>
+            <button class="btn btn-ghost btn-sm" onclick="deleteCard(${c.id})">O‘chirish</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openArchiveCard(idx) {
+      const c = STATE.cards[idx];
+      if (!c) return;
+      STATE.category = c.categoryId || "birthday";
+      STATE.theme = c.theme || "neon";
+      document.getElementById("toInput").value = c.to;
+      document.getElementById("fromInput").value = c.from;
+      document.getElementById("msgInput").value = c.msg;
+      document.getElementById("fontSelect").value = c.font || "system";
+      document.getElementById("stickerSelect").value = c.sticker ?? "🎈";
+      document.getElementById("eventDateInput").value = c.eventDate || "";
+      renderCategories();
+      renderThemes();
+      renderTemplates();
+      renderPreview();
+      switchTab("studio");
+    }
+
+    function copyArchiveLink(idx) {
+      const c = STATE.cards[idx];
+      if (!c) return;
+      navigator.clipboard?.writeText(makeShareUrl(c));
+      toast("Link nusxalandi");
+    }
+
+    function deleteCard(id) {
+      STATE.cards = STATE.cards.filter(c => c.id !== id);
+      localStorage.setItem("tg_cards", JSON.stringify(STATE.cards));
+      renderArchive();
+      applyProfileToUi();
+      toast("O‘chirildi");
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(STATE.cards, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "tabrikgo-arxiv.json";
+      a.click();
+    }
+
+    function importJson(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed)) return toast("Noto‘g‘ri JSON");
+          STATE.cards = [...parsed, ...STATE.cards];
+          localStorage.setItem("tg_cards", JSON.stringify(STATE.cards));
+          renderArchive();
+          applyProfileToUi();
+          toast("Arxiv import qilindi");
+        } catch { toast("JSON o‘qilmadi"); }
+      };
+      reader.readAsText(file);
+    }
+
+    function handleAvatar(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        STATE.profile.avatar = reader.result;
+        applyProfileToUi();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveProfile() {
+      STATE.profile.name = document.getElementById("displayNameInput").value.trim();
+      localStorage.setItem("tg_profile", JSON.stringify(STATE.profile));
+      applyProfileToUi();
+      toast("Profil saqlandi");
+    }
+
+    function applyProfileToUi() {
+      document.getElementById("profileNameTitle").textContent = STATE.profile.name || "Foydalanuvchi";
+      document.getElementById("profileEmailSub").textContent = STATE.user?.email || "";
+      document.getElementById("displayNameInput").value = STATE.profile.name || "";
+      document.getElementById("statCardsCount").textContent = String(STATE.cards.length);
+      const av = document.getElementById("avatarBox");
+      if (STATE.profile.avatar) av.innerHTML = `<img src="${STATE.profile.avatar}" class="avatar" alt="Avatar" />`;
+      else av.textContent = "😎";
+    }
+
+    function downloadIcs() {
+      const p = buildCardPayload();
+      const dateStr = (p.eventDate || new Date().toISOString().slice(0, 10)).replace(/-/g, "");
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//TabrikGo.uz//EN",
+        "BEGIN:VEVENT",
+        `DTSTART;VALUE=DATE:${dateStr}`,
+        `SUMMARY:${p.category} — ${p.to}`,
+        `DESCRIPTION:${p.msg.replace(/\n/g, " ")}`,
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `tabrikgo-${dateStr}.ics`;
+      a.click();
+      toast(".ics eslatma yuklandi");
+    }
+
+    function copyText() {
+      const c = buildCardPayload();
+      const text = `${c.category}\nKimga: ${c.to}\n\n${c.msg}\n\nKimdan: ${c.from}\n${makeShareUrl(c)}`;
+      navigator.clipboard?.writeText(text);
+      toast("Matn va link nusxalandi");
+    }
+
+    async function shareCard() {
+      const c = buildCardPayload();
+      const url = makeShareUrl(c);
+      const text = `${c.category} — ${c.to}\n${c.msg}\nKimdan: ${c.from}`;
+      if (navigator.share) {
+        try { await navigator.share({ title: "TabrikGo.uz", text, url }); } catch {}
+      } else {
+        copyShareLink();
+      }
+    }
+
+    function downloadPng() {
+      const c = buildCardPayload();
+      const theme = THEMES.find(t => t.id === c.theme) || THEMES[0];
+      const canvas = document.getElementById("exportCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const drawBody = () => {
+        ctx.fillStyle = "rgba(5, 6, 10, 0.65)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        if (c.sticker) {
+          ctx.font = "96px -apple-system, sans-serif";
+          ctx.fillText(c.sticker, canvas.width - 165, 165);
+        }
+
+        ctx.fillStyle = "#f5f7fb";
+        ctx.font = "700 44px -apple-system, sans-serif";
+        ctx.fillText(c.category, 72, 130);
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "500 34px -apple-system, sans-serif";
+        ctx.fillText(`Kimga: ${c.to}`, 72, 230);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `600 50px ${FONTS[c.font] || FONTS.system}`;
+        wrapCanvasText(ctx, c.msg, 72, 360, canvas.width - 144, 72);
+
+        ctx.fillStyle = "#9aa3b8";
+        ctx.font = "500 34px -apple-system, sans-serif";
+        ctx.fillText(`Kimdan: ${c.from}  •  TabrikGo.uz`, 72, canvas.height - 96);
+
+        const a = document.createElement("a");
+        a.download = `tabrikgo-${Date.now()}.png`;
+        a.href = canvas.toDataURL("image/png");
+        a.click();
+        toast("PNG yuklandi");
+      };
+
+      const grad = ctx.createLinearGradient(0, 0, 1080, 1350);
+      grad.addColorStop(0, theme.c1);
+      grad.addColorStop(0.55, theme.c2);
+      grad.addColorStop(1, theme.c3);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (STATE.photoDataUrl) {
+        const img = new Image();
+        img.onload = () => {
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          drawBody();
+        };
+        img.src = STATE.photoDataUrl;
+      } else {
+        drawBody();
+      }
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(" ");
+      let line = "";
+      for (const word of words) {
+        const test = line + word + " ";
+        if (ctx.measureText(test).width > maxWidth && line) {
+          ctx.fillText(line.trim(), x, y);
+          line = word + " ";
+          y += lineHeight;
+        } else {
+          line = test;
+        }
+      }
+      ctx.fillText(line.trim(), x, y);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.getElementById("studioView").classList.toggle("hidden", tab !== "studio");
+      document.getElementById("archiveView").classList.toggle("hidden", tab !== "archive");
+      document.getElementById("profileView").classList.toggle("hidden", tab !== "profile");
+      if (tab === "archive") renderArchive();
+      if (tab === "profile") applyProfileToUi();
+    }
+
+    function launchConfetti(count = 65) {
+      const c = document.getElementById("confettiCanvas");
+      const ctx = c.getContext("2d");
+      c.width = innerWidth;
+      c.height = innerHeight;
+      const colors = ["#38bdf8", "#a855f7", "#22c55e", "#f59e0b", "#f43f5e"];
+      const parts = Array.from({ length: count }, () => ({
+        x: Math.random() * c.width,
+        y: -20 - Math.random() * 140,
+        r: 4 + Math.random() * 6,
+        vy: 2.5 + Math.random() * 4.2,
+        vx: (Math.random() - 0.5) * 3,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      const tick = () => {
+        ctx.clearRect(0, 0, c.width, c.height);
+        parts.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 110) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, c.width, c.height);
+      };
+      tick();
+    }
+
+    init();
+  </script>
+</body>
+</html>
